@@ -1,16 +1,6 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
 # Craft
 
-A gallery of programmatic animations built with Next.js 16, React 19, Tailwind CSS 4 and `motion`. Tailwind 4 also has breaking changes; check its docs before using a utility you're unsure of.
+A gallery of programmatic animations built with Astro 7, React 19 islands, Tailwind CSS 4 and `motion`, as a fully static site. Tailwind 4 also has breaking changes; check its docs before using a utility you're unsure of.
 
 # Project rules
 
@@ -18,8 +8,8 @@ Explicit instructions in the current request override these defaults. Permission
 
 ## Structure
 
-- Each experiment is a route at `app/(pages)/<slug>/page.tsx` with its components in `components/<slug>/` and shared data in `lib/`.
-- A new experiment gets an entry in the `projects` list in `app/page.tsx` and a `Source` link to `https://github.com/vasiledraguta/craft/tree/main/components/<slug>`.
+- Each experiment is a page at `src/pages/<slug>.astro` that wraps `src/layouts/Layout.astro` and mounts its React component with `client:load`. Its components live in `src/components/<slug>/` and shared data in `src/lib/`.
+- A new experiment gets an entry in the `projects` list in `src/pages/index.astro` and a `source` prop on its `Layout` pointing to `https://github.com/vasiledraguta/craft/tree/main/src/components/<slug>`.
 
 ## Code
 
@@ -30,9 +20,9 @@ Explicit instructions in the current request override these defaults. Permission
 
 ## Design
 
-- Use the `--color-*` tokens from `app/globals.css` with Tailwind 4 syntax, e.g. `text-(--color-foreground)`. A new token needs both a light and a dark value.
+- Use the `--color-*` tokens from `src/styles/global.css` with Tailwind 4 syntax, e.g. `text-(--color-foreground)`. A new token needs both a light and a dark value.
 - Reuse existing spacing values and keep rem and em values simple, on a quarter-rem grid. Give equivalent controls the same dimensions.
-- State changes animate with `motion` from the current state and never jump. New animations reuse the timing of existing ones, such as the `[0.22, 1, 0.36, 1]` ease in `components/scrolling-palette` and the 200ms hover transitions.
+- State changes animate with `motion` from the current state and never jump. New animations reuse the timing of existing ones, such as the `[0.22, 1, 0.36, 1]` ease in `src/components/scrolling-palette` and the 200ms hover transitions.
 - Every experiment works on mobile and in both light and dark mode.
 
 ## One task, one PR, one worktree
@@ -40,18 +30,18 @@ Explicit instructions in the current request override these defaults. Permission
 Tasks are GitHub issues: `gh issue list`, `gh issue view <n>`. By default each issue is one PR, and each PR gets its own branch and its own git worktree. If I name several issues for one PR, use one worktree and one branch. The issue body gives the branch, the worktree and any blocking issues; don't start an issue while its blockers are open.
 
 - Never work on a task in the main checkout or in another task's worktree. If the task's worktree already exists, continue there.
-- Start a task from the latest main, using the branch name from the issue. `bunx next typegen` generates the route types that `tsc` needs in a new worktree:
+- Start a task from the latest main, using the branch name from the issue:
 
   ```bash
   git fetch origin
   git worktree add ../craft-<slug> -b <type>/<slug> origin/main
-  cd ../craft-<slug> && bun install && bunx next typegen
+  cd ../craft-<slug> && bun install
   ```
 
 - Change only what the task needs. No drive-by refactors, no reformatting of untouched code, no fixes for other issues. Mention anything else you find in the PR description.
 - Don't create, edit or close issues unless I ask. New issues use the existing labels and give the branch, worktree and blockers in the same format as the existing ones. A PR closes its issues on merge.
 - Don't test changes in a browser yourself: no screenshots or browser tools, and no dev server unless I ask for one. I check every change in the app myself. Lint, format check and type-check are the only checks. When I ask for the dev server, stop the task's running server, start `bun dev` in the background from the task's worktree, and reply with the URL, the issue and PR numbers, and a short checklist of what to check.
-- `bun run lint`, `bun run format:check` and `bunx tsc --noEmit` must pass before any commit. If any fails, stop, report the errors and commit nothing. Once they pass, commit the task's changes, review fixes included, without asking; never leave fixes uncommitted.
+- `bun run lint`, `bun run format:check` and `bun run typecheck` (`astro check`) must pass before any commit. If any fails, stop, report the errors and commit nothing. Once they pass, commit the task's changes, review fixes included, without asking; never leave fixes uncommitted.
 - Write commit messages with the `writing-commit-messages` skill (installed globally for Claude and Codex): `<type>(<scope>): <subject>`, imperative, 50 characters or less. Use the branch prefix as the type and the experiment slug as the scope. Add a body only when the why isn't obvious.
 - Don't push or open the PR until asked. Once a PR is open, push follow-up commits to it. The PR title is the issue title. The description starts with a `Closes #<n>` line for each issue, then says what changed and how to check it in the app.
 - Resolve conflicts by merging `origin/main` into the branch, not by rebasing. Rerun the checks, then push.
