@@ -32,14 +32,16 @@ function PatternCell({ showcase }: { showcase: GridShowcase }) {
 				{...dimensions[showcase.size]}
 				isVisible={isVisible}
 			/>
-			<span className="text-sm tracking-[calc(1em/50)] text-(--color-muted)">{showcase.label}</span>
+			<span className="text-sm tracking-[calc(1em/50)] whitespace-nowrap text-(--color-muted)">
+				{showcase.label}
+			</span>
 		</li>
 	);
 }
 
 export function PatternGrid({ showcases }: { showcases: GridShowcase[] }) {
 	return (
-		<ul className="grid grid-cols-2 gap-x-6 gap-y-16 sm:grid-cols-3 lg:grid-cols-4">
+		<ul className="grid grid-cols-[repeat(2,calc(var(--spacing)*28))] justify-between gap-x-6 gap-y-16 sm:grid-cols-[repeat(3,calc(var(--spacing)*28))] lg:grid-cols-[repeat(4,calc(var(--spacing)*28))]">
 			{showcases.map((showcase) => (
 				<PatternCell key={showcase.pattern} showcase={showcase} />
 			))}

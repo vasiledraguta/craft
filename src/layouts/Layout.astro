@@ -12,6 +12,7 @@ interface Props {
 	noindex?: boolean;
 	source?: string;
 	fullscreen?: boolean;
+	wide?: boolean;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
 	noindex = false,
 	source,
 	fullscreen = false,
+	wide = false,
 } = Astro.props;
 
 const isHome = Astro.url.pathname === "/";
@@ -118,14 +120,21 @@ const jsonLd = {
 					<header
 						class:list={[
 							"mx-auto w-full pt-16 sm:pt-24",
-							fullscreen
-								? "pointer-events-none absolute inset-x-0 top-0 z-10 max-w-7xl px-4 md:px-8 lg:px-16"
-								: "max-w-xl px-6",
+							fullscreen && "pointer-events-none absolute inset-x-0 top-0 z-10",
+							!fullscreen && (wide ? "px-6" : "max-w-xl px-6"),
 						]}
 					>
-						<a href="/" class="link-item pointer-events-auto tap">
-							← index
-						</a>
+						<div
+							class:list={[
+								"mx-auto",
+								fullscreen && "max-w-7xl px-4 md:px-8 lg:px-16",
+								wide && "max-w-4xl",
+							]}
+						>
+							<a href="/" class="link-item pointer-events-auto tap">
+								← index
+							</a>
+						</div>
 					</header>
 				)
 			}
