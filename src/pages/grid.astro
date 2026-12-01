@@ -32,14 +32,10 @@ const showcases: GridShowcase[] = [
 
 <Layout
 	title="Grid Patterns"
-	description="Dot grids animated by small math functions."
 	source="https://github.com/vasiledraguta/craft/tree/main/src/components/grid"
 >
 	<div class="mx-auto flex w-full max-w-4xl flex-col gap-8">
-		<div class="flex flex-col gap-1 text-center">
-			<h1 class="text-sm tracking-[calc(1em/50)] text-(--color-muted)">Grid Patterns</h1>
-			<p class="text-sm text-(--color-muted)">Dot grids animated by small math functions.</p>
-		</div>
+		<h1 class="text-center text-sm tracking-[calc(1em/50)] text-(--color-muted)">Grid Patterns</h1>
 		<PatternGrid client:load showcases={showcases} />
 	</div>
 </Layout>

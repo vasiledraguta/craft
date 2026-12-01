@@ -332,12 +332,9 @@ export function ZipperHeart() {
 
 	return (
 		<div className="my-auto flex w-full flex-col items-center gap-8">
-			<div className="flex flex-col gap-1 text-center">
-				<h1 className="text-sm tracking-[calc(1em/50)] text-(--color-muted)">Zipper Heart</h1>
-				<p className="text-sm text-(--color-muted)">
-					A heart you can break and mend with a zipper.
-				</p>
-			</div>
+			<h1 className="text-center text-sm tracking-[calc(1em/50)] text-(--color-muted)">
+				Zipper Heart
+			</h1>
 			<div className="w-full max-w-sm">
 				<svg ref={svgRef} viewBox="0 0 360 300" className="w-full overflow-visible">
 					<defs>
