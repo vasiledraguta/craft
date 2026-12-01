@@ -1,3 +1,3 @@
-# Programmatic animations
+# Craft
 
-Code > After Effects
+some fun stuff i dream up at night
