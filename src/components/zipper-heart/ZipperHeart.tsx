@@ -33,6 +33,10 @@ const BREAK_ANGLE = (9 * Math.PI) / 180;
 const BREAK_SHIFT = 4;
 const BREAK_DROP = 3;
 const RUBBER = 0.12;
+const SMOOTH_REACH = 40;
+const SMOOTH_START = 6;
+const SMOOTH_SPAN = 30;
+const TAPE_OVERHANG = 24;
 
 const SLIDER_PATH =
 	"M-7 -12H7Q11 -12 10.5 -8L8.5 8Q8 12 4 12H-4Q-8 12 -8.5 8L-10.5 -8Q-11 -12 -7 -12Z";
@@ -62,6 +66,8 @@ const seam = Array.from({ length: SEAM_STEPS + 1 }, (_, i) => ({
 	y: NOTCH_Y + (SEAM_LENGTH * i) / SEAM_STEPS,
 }));
 
+const tapeSeam = [{ x: CENTER_X, y: NOTCH_Y - TAPE_OVERHANG }, ...seam];
+
 const teeth = Array.from(
 	{ length: Math.floor((SEAM_LENGTH - TOOTH_START - TOOTH_END) / TOOTH_PITCH) + 1 },
 	(_, i) => {
@@ -90,7 +96,7 @@ function buildHalf(side: Side) {
 	const stitchCenter = { x: CENTER_X, y: CENTER_Y + 2 * SCALE };
 	return {
 		shape: [...outline, ...(side === -1 ? seam : [...seam].reverse())],
-		tape: [...seam, ...shift([...seam].reverse(), side * TAPE_WIDTH)],
+		tape: [...tapeSeam, ...shift([...tapeSeam].reverse(), side * TAPE_WIDTH)],
 		seamStitch: shift(seam, side * STITCH_OFFSET),
 		outlineStitch: outline
 			.map((point) => ({
@@ -104,8 +110,17 @@ function buildHalf(side: Side) {
 
 const halves = { left: buildHalf(-1), right: buildHalf(1) };
 
+function easeOpening(u: number) {
+	if (u <= 0) return 0;
+	if (u >= SMOOTH_REACH) return u;
+	const t = u / SMOOTH_REACH;
+	return SMOOTH_REACH * t * t * (2 - t);
+}
+
 function deform(point: Point, side: Side, sliderY: number, broken: number, flare: number): Point {
-	const u = Math.max(0, sliderY - Math.max(point.y, NOTCH_Y));
+	const raw = Math.max(0, sliderY - Math.max(point.y, NOTCH_Y));
+	const weight = clamp((Math.abs(point.x - CENTER_X) - SMOOTH_START) / SMOOTH_SPAN, 0, 1);
+	const u = raw + (easeOpening(raw) - raw) * weight;
 	const spread = side * (OPEN_KICK * (1 - Math.exp(-u / 8)) + OPEN_SPREAD * (1 + flare) * u);
 	const x = point.x + spread - CENTER_X;
 	const y = point.y - TIP_Y;
@@ -175,6 +190,7 @@ const keySteps: Record<string, (progress: number) => number> = {
 export function ZipperHeart() {
 	const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 	const svgRef = useRef<SVGSVGElement>(null);
+	const sliderRef = useRef<SVGGElement>(null);
 	const activePointer = useRef<number | null>(null);
 	const dragOffset = useRef(0);
 	const keyTarget = useRef<number | null>(null);
@@ -201,6 +217,23 @@ export function ZipperHeart() {
 	const right = useHalf(1, sliderY, broken, prefersReducedMotion ? still : flare);
 
 	useEffect(() => () => sound.dispose(), [sound]);
+
+	useEffect(() => {
+		const slider = sliderRef.current;
+		if (!slider) return;
+		const block = (event: TouchEvent) => {
+			if (event.cancelable) event.preventDefault();
+		};
+		const unlock = () => sound.unlock();
+		slider.addEventListener("touchstart", block, { passive: false });
+		slider.addEventListener("touchmove", block, { passive: false });
+		slider.addEventListener("touchend", unlock);
+		return () => {
+			slider.removeEventListener("touchstart", block);
+			slider.removeEventListener("touchmove", block);
+			slider.removeEventListener("touchend", unlock);
+		};
+	}, [sound]);
 
 	useEffect(() => {
 		if (prefersReducedMotion) return;
@@ -282,6 +315,7 @@ export function ZipperHeart() {
 	const onPointerEnd = (event: PointerEvent<SVGGElement>) => {
 		if (activePointer.current !== event.pointerId) return;
 		activePointer.current = null;
+		sound.unlock();
 		tabTarget.set(0);
 		const p = progress.get();
 		const velocity = clamp(progressVelocity.get(), -6, 6);
@@ -417,6 +451,7 @@ export function ZipperHeart() {
 					</motion.g>
 					<motion.g style={{ x: CENTER_X, y: sliderY }}>
 						<motion.g
+							ref={sliderRef}
 							role="slider"
 							tabIndex={0}
 							aria-label="Zipper"
