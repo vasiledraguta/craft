@@ -1,0 +1,144 @@
+---
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import Footer from "@/components/Footer.astro";
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+	imageAlt?: string;
+	noindex?: boolean;
+	source?: string;
+	fullscreen?: boolean;
+}
+
+const {
+	title = "craft",
+	description = "where my small experiments live",
+	image = "/og-image.png",
+	imageAlt = "A small smiling face above the name Vasile Draguța.",
+	noindex = false,
+	source,
+	fullscreen = false,
+} = Astro.props;
+
+const isHome = Astro.url.pathname === "/";
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const absoluteImage = new URL(image, Astro.site);
+const fullTitle = title === "craft" ? title : `${title} | craft`;
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "Person",
+			name: "Vasile Draguța",
+			url: "https://draguta.dev",
+		},
+		{
+			"@type": "WebSite",
+			name: "craft",
+			url: "https://craft.draguta.dev",
+		},
+	],
+};
+---
+
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content="Vasile Draguța" />
+		<link rel="canonical" href={canonicalURL} />
+		<script is:inline>
+			try {
+				const theme = localStorage.getItem("theme");
+				if (theme === "light" || theme === "dark") {
+					document.documentElement.dataset.theme = theme;
+				}
+			} catch {}
+		</script>
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+		<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+
+		{
+			noindex ? (
+				<meta name="robots" content="noindex, nofollow" />
+			) : (
+				<Fragment>
+					<meta name="robots" content="index, follow" />
+					<meta
+						name="googlebot"
+						content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+					/>
+				</Fragment>
+			)
+		}
+
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalURL} />
+		<meta property="og:site_name" content="craft" />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={absoluteImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={imageAlt} />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content="@vasiledraguta" />
+		<meta name="twitter:creator" content="@vasiledraguta" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={absoluteImage} />
+		<meta name="twitter:image:alt" content={imageAlt} />
+
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+		<Font cssVariable="--font-inter" preload />
+		<Font cssVariable="--font-newsreader" />
+		<Font cssVariable="--font-jetbrains-mono" />
+
+		<ClientRouter />
+	</head>
+	<body>
+		<div class:list={["flex flex-col", fullscreen ? "relative" : "min-h-dvh"]}>
+			{
+				!isHome && (
+					<header
+						class:list={[
+							"mx-auto w-full pt-16 sm:pt-24",
+							fullscreen
+								? "pointer-events-none absolute inset-x-0 top-0 z-10 max-w-7xl px-4 md:px-8 lg:px-16"
+								: "max-w-xl px-6",
+						]}
+					>
+						<a href="/" class="link-item pointer-events-auto tap">
+							← index
+						</a>
+					</header>
+				)
+			}
+			<main
+				class:list={[
+					"flex flex-1 flex-col",
+					isHome && "items-center justify-center px-6 py-12",
+					!isHome && !fullscreen && "w-full px-6 pt-12",
+				]}
+			>
+				<slot />
+			</main>
+			{!isHome && <Footer source={source} overlay={fullscreen} />}
+		</div>
+	</body>
+</html>
