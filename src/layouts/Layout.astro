@@ -67,23 +67,20 @@ const jsonLd = {
 			} catch {}
 		</script>
 		<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-
 		<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
 
-		{
-			noindex ? (
-				<meta name="robots" content="noindex, nofollow" />
-			) : (
-				<Fragment>
-					<meta name="robots" content="index, follow" />
-					<meta
-						name="googlebot"
-						content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-					/>
-				</Fragment>
-			)
-		}
+		{noindex ? (
+			<meta name="robots" content="noindex, nofollow" />
+		) : (
+			<Fragment>
+				<meta name="robots" content="index, follow" />
+				<meta
+					name="googlebot"
+					content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+				/>
+			</Fragment>
+		)}
 
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content={canonicalURL} />
@@ -115,29 +112,27 @@ const jsonLd = {
 	</head>
 	<body>
 		<div class:list={["flex flex-col", fullscreen ? "relative" : "min-h-dvh"]}>
-			{
-				!isHome && (
-					<header
+			{!isHome && (
+				<header
+					class:list={[
+						"mx-auto w-full pt-16 sm:pt-24",
+						fullscreen && "pointer-events-none absolute inset-x-0 top-0 z-10",
+						!fullscreen && (wide ? "px-6" : "max-w-xl px-6"),
+					]}
+				>
+					<div
 						class:list={[
-							"mx-auto w-full pt-16 sm:pt-24",
-							fullscreen && "pointer-events-none absolute inset-x-0 top-0 z-10",
-							!fullscreen && (wide ? "px-6" : "max-w-xl px-6"),
+							"mx-auto",
+							fullscreen && "max-w-7xl px-4 md:px-8 lg:px-16",
+							wide && "max-w-4xl",
 						]}
 					>
-						<div
-							class:list={[
-								"mx-auto",
-								fullscreen && "max-w-7xl px-4 md:px-8 lg:px-16",
-								wide && "max-w-4xl",
-							]}
-						>
-							<a href="/" class="link-item pointer-events-auto tap">
-								← index
-							</a>
-						</div>
-					</header>
-				)
-			}
+						<a href="/" class="link-item pointer-events-auto tap">
+							← index
+						</a>
+					</div>
+				</header>
+			)}
 			<main
 				class:list={[
 					"flex flex-1 flex-col",
